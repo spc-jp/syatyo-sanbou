@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社長の参謀室</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --navy:   #253759;
+  --navy2:  #1e2d4a;
+  --accent: #D9B88F;
+  --accent2:#c4a07a;
+  --red:    #b94040;
+  --amber:  #c8913a;
+  --green:  #3a7d55;
+  --bg:     #EDE5DA;
+  --card:   #F2EADF;
+  --border: #d8ccbe;
+  --text:   #0D0D0D;
+  --muted:  #8a7d6e;
+}
+body.dark {
+  --navy:   #1a2a45;
+  --navy2:  #131e33;
+  --accent: #D9B88F;
+  --accent2:#c4a07a;
+  --red:    #d05555;
+  --amber:  #d4a040;
+  --green:  #4a9a6a;
+  --bg:     #16202e;
+  --card:   #1e2c3e;
+  --border: #2e3f58;
+  --text:   #e8e0d4;
+  --muted:  #7a8fa8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background .3s, color .3s; }
+
+/* HEADER */
+header { background: var(--navy2); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 16px rgba(13,13,13,.3); border-bottom: 1px solid rgba(217,184,143,.15); gap: 8px; }
+.hd-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.hd-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: var(--navy2); font-family: 'Noto Serif JP', serif; flex-shrink: 0; }
+.hd-title { color: #F2EADF; font-size: 14px; font-weight: 700; line-height: 1.2; font-family: 'Noto Serif JP', serif; letter-spacing: .04em; }
+.hd-sub   { color: var(--accent); font-size: 9px; letter-spacing: .08em; opacity: .85; }
+.hd-right { display: flex; align-items: center; gap: 6px; }
+.hd-icon-btn { background: rgba(217,184,143,.12); color: var(--accent); border: 1px solid rgba(217,184,143,.2); border-radius: 8px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: all .2s; }
+.hd-icon-btn:hover { background: rgba(217,184,143,.25); }
+.hd-save { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 8px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; white-space: nowrap; }
+.hd-save:hover { background: var(--accent); color: var(--navy2); }
+
+/* TAB NAV */
+.tab-nav { background: var(--navy2); border-top: 1px solid rgba(217,184,143,.1); display: flex; padding: 0 12px; gap: 2px; overflow-x: auto; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; padding: 9px 14px; background: none; border: none; color: rgba(242,234,223,.38); font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; border-bottom: 3px solid transparent; transition: color .2s, border-color .2s; white-space: nowrap; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: rgba(242,234,223,.72); }
+
+/* PANEL */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.panel-wrap { max-width: 840px; margin: 0 auto; padding: 22px 14px 20px; }
+.sec-title { font-size: 10px; font-weight: 700; color: var(--accent2); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 9px; padding-left: 2px; }
+.card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(37,55,89,.07); transition: background .3s, border-color .3s; }
+
+/* MONTH BAR */
+.month-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.month-bar select { appearance: none; background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 36px 9px 14px; font-size: 16px; font-weight: 700; color: var(--navy); font-family: 'Noto Serif JP', serif; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M0 0l6.5 8L13 0' fill='none' stroke='%238a7d6e' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; box-shadow: 0 1px 4px rgba(37,55,89,.08); transition: background .3s, color .3s; }
+body.dark .month-bar select { color: var(--text); }
+.month-bar .ml { font-size: 12px; color: var(--muted); }
+
+/* INPUT */
+.inp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width:500px){ .inp-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+.field label .req { color: var(--red); margin-left: 3px; }
+.inp-wrap { position: relative; }
+.inp-wrap .yen { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); pointer-events: none; z-index: 1; }
+.money-input { width: 100%; padding: 10px 10px 10px 26px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 16px; font-family: 'DM Mono', monospace; font-weight: 500; color: var(--text); background: var(--bg); transition: border-color .2s, background .2s; text-align: right; }
+.money-input:focus { outline: none; border-color: var(--accent); background: var(--card); }
+.money-input::placeholder { color: var(--border); font-family: 'Noto Sans JP', sans-serif; font-size: 13px; }
+.field-full { grid-column: 1 / -1; }
+.field textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13px; font-family: 'Noto Sans JP', sans-serif; color: var(--text); background: var(--bg); resize: vertical; min-height: 60px; transition: border-color .2s, background .3s; }
+.field textarea:focus { outline: none; border-color: var(--accent); }
+
+/* AUTO CALC */
+.auto-calc { margin-top: 12px; padding: 12px 14px; background: rgba(37,55,89,.06); border: 1px solid rgba(217,184,143,.35); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 18px; }
+body.dark .auto-calc { background: rgba(255,255,255,.04); }
+.ci { display: flex; flex-direction: column; gap: 2px; }
+.ci-label { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: .06em; }
+.ci-value { font-size: 18px; font-family: 'DM Mono', monospace; font-weight: 500; color: var(--navy); }
+body.dark .ci-value { color: var(--accent); }
+
+/* SIGNAL */
+.signal-panel { background: var(--navy2); border-radius: 14px; padding: 20px; margin-bottom: 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; box-shadow: 0 6px 24px rgba(37,55,89,.22); border: 1px solid rgba(217,184,143,.12); }
+.signal-lights { display: flex; gap: 10px; align-items: center; }
+.light { width: 44px; height: 44px; border-radius: 50%; background: rgba(242,234,223,.07); border: 2px solid rgba(242,234,223,.1); transition: all .4s; }
+.light.on-red   { background: var(--red);   box-shadow: 0 0 14px var(--red),   0 0 28px rgba(185,64,64,.3);  border-color: transparent; }
+.light.on-amber { background: var(--amber); box-shadow: 0 0 14px var(--amber), 0 0 28px rgba(200,145,58,.3); border-color: transparent; }
+.light.on-green { background: var(--green); box-shadow: 0 0 14px var(--green), 0 0 28px rgba(58,125,85,.3);  border-color: transparent; }
+.sig-msg { flex: 1; min-width: 160px; }
+.sig-title { font-size: 9px; color: rgba(217,184,143,.55); margin-bottom: 2px; letter-spacing: .1em; text-transform: uppercase; }
+.sig-body  { font-size: 15px; color: #F2EADF; font-weight: 700; line-height: 1.5; }
+.sig-sub   { font-size: 10px; color: rgba(217,184,143,.5); margin-top: 2px; }
+
+/* COMPARE */
+.cmp-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+@media(max-width:500px){ .cmp-grid { grid-template-columns: 1fr 1fr; } }
+.cmp-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 14px 12px; box-shadow: 0 1px 6px rgba(37,55,89,.05); transition: background .3s; }
+.cc-lbl { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin-bottom: 5px; }
+.cc-val { font-size: 18px; font-family: 'DM Mono', monospace; font-weight: 500; color: var(--navy); }
+body.dark .cc-val { color: var(--accent); }
+.cc-diff { font-size: 11px; margin-top: 2px; font-weight: 700; }
+.cc-diff.up   { color: var(--green); }
+.cc-diff.down { color: var(--red); }
+.cc-diff.flat { color: var(--muted); }
+
+/* BAR CHART */
+.chart-wrap { overflow-x: auto; }
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 22px; position: relative; min-width: 440px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+.bar-inner { width: 100%; border-radius: 4px 4px 0 0; background: rgba(37,55,89,.2); min-height: 4px; transition: height .5s ease; }
+body.dark .bar-inner { background: rgba(217,184,143,.18); }
+.bar-inner.cur { background: var(--accent); }
+.bar-month { position: absolute; bottom: -20px; font-size: 9px; color: var(--muted); white-space: nowrap; }
+
+/* TABLE */
+.hist-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 460px; }
+th { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-align: right; padding: 6px 9px; border-bottom: 2px solid var(--border); }
+th:first-child { text-align: left; }
+td { font-size: 12px; font-family: 'DM Mono', monospace; text-align: right; padding: 8px 9px; border-bottom: 1px solid var(--border); color: var(--text); }
+td:first-child { font-family: 'Noto Sans JP', sans-serif; font-size: 11px; font-weight: 700; color: var(--navy); text-align: left; }
+body.dark td:first-child { color: var(--accent); }
+tr:last-child td { border-bottom: none; }
+tr.cur-row td { background: rgba(217,184,143,.1); }
+.sig-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; }
+
+/* BUTTONS */
+.act-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.btn { padding: 9px 18px; border-radius: 8px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; border: none; transition: opacity .2s, transform .15s; letter-spacing: .04em; }
+.btn:hover { opacity: .84; transform: translateY(-1px); }
+.btn-primary { background: var(--navy); color: #F2EADF; }
+.btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--border); }
+body.dark .btn-outline { color: var(--accent); }
+.btn-danger  { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+.btn-accent  { background: var(--accent); color: var(--navy2); }
+
+/* TAB2 CF */
+.cf-month-nav { display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap; }
+.cf-tab-btn { padding: 7px 16px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; transition: all .2s; }
+.cf-tab-btn.active { background: var(--navy); color: #F2EADF; border-color: var(--navy); }
+.cf-inp-group { margin-bottom: 14px; }
+.cf-group-title { font-size: 10px; font-weight: 700; color: var(--accent2); letter-spacing: .08em; margin-bottom: 7px; display: flex; align-items: center; gap: 5px; }
+.dot-in  { display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green); }
+.dot-out { display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red); }
+.cf-row { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; flex-wrap: wrap; }
+.cf-row label { font-size: 11px; color: var(--text); min-width: 120px; }
+.cf-inp-wrap { position: relative; flex: 1; min-width: 110px; }
+.cf-inp-wrap .yen2 { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; z-index: 1; }
+.cf-result { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+@media(max-width:500px){ .cf-result { grid-template-columns: 1fr; } }
+.cf-res-card { border-radius: 12px; padding: 16px 14px; border: 1px solid var(--border); transition: background .3s; }
+.cf-res-card.positive { background: rgba(58,125,85,.08);  border-color: rgba(58,125,85,.28); }
+.cf-res-card.warning  { background: rgba(200,145,58,.08); border-color: rgba(200,145,58,.32); }
+.cf-res-card.danger   { background: rgba(185,64,64,.08);  border-color: rgba(185,64,64,.28); }
+.cf-res-card.neutral  { background: var(--card); }
+.cf-res-month { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 5px; letter-spacing: .06em; }
+.cf-res-val   { font-size: 20px; font-family: 'DM Mono', monospace; font-weight: 500; }
+.cf-res-label { font-size: 10px; margin-top: 3px; color: var(--muted); }
+.cf-alert { padding: 12px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 1.6; margin-bottom: 16px; }
+.cf-alert.ok     { background: rgba(58,125,85,.08);  color: #2a5a3a; border: 1px solid rgba(58,125,85,.28); }
+.cf-alert.warn   { background: rgba(200,145,58,.1);  color: #6a4a10; border: 1px solid rgba(200,145,58,.32); }
+.cf-alert.danger { background: rgba(185,64,64,.08);  color: #7a2020; border: 1px solid rgba(185,64,64,.28); }
+body.dark .cf-alert.ok { color: #7adba0; }
+body.dark .cf-alert.warn { color: #f5c870; }
+body.dark .cf-alert.danger { color: #f08080; }
+
+/* TAB3 AI */
+.ai-notice { background: var(--navy2); border-radius: 14px; padding: 18px; color: #F2EADF; margin-bottom: 16px; font-size: 12px; line-height: 1.7; border: 1px solid rgba(217,184,143,.14); box-shadow: 0 4px 20px rgba(37,55,89,.2); }
+.ai-notice strong { color: var(--accent); }
+.ai-notice .ai-notice-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; font-family: 'Noto Serif JP', serif; }
+.report-box { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 18px; min-height: 90px; font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; margin-bottom: 16px; transition: background .3s; }
+.report-box.loading { color: var(--muted); }
+.chat-area { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; min-height: 36px; }
+.msg { max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 12px; line-height: 1.6; }
+.msg.user { align-self: flex-end; background: var(--navy); color: #F2EADF; border-radius: 12px 12px 4px 12px; }
+.msg.ai   { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: 12px 12px 12px 4px; }
+.chat-input-row { display: flex; gap: 7px; }
+.chat-input-row textarea { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 12px; font-family: inherit; resize: none; height: 48px; background: var(--bg); color: var(--text); transition: background .3s, border-color .2s; }
+.chat-input-row textarea:focus { outline: none; border-color: var(--accent); }
+.chat-send { background: var(--navy); color: #F2EADF; border: none; border-radius: 10px; padding: 0 16px; font-size: 17px; cursor: pointer; transition: opacity .2s; }
+.chat-send:hover { opacity: .82; }
+.chat-send:disabled { opacity: .4; cursor: default; }
+.line-cta { background: #06c755; border-radius: 14px; padding: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.line-cta .line-icon { width: 46px; height: 46px; background: rgba(255,255,255,.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.line-cta .line-body { flex: 1; min-width: 140px; }
+.line-cta .line-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.line-cta .line-desc  { font-size: 11px; color: rgba(255,255,255,.85); line-height: 1.5; }
+.line-cta .line-btn { background: #fff; color: #06c755; border: none; border-radius: 9px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity .2s; }
+.line-cta .line-btn:hover { opacity: .88; }
+
+/* DRAWER */
+.drawer-overlay { position: fixed; inset: 0; background: rgba(13,13,13,.45); z-index: 400; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+.drawer { position: fixed; top: 0; right: -380px; width: 360px; max-width: 96vw; height: 100%; background: var(--card); z-index: 500; overflow-y: auto; transition: right .32s cubic-bezier(.4,0,.2,1); padding: 0 0 40px; }
+.drawer.open { right: 0; }
+.drawer-header { background: var(--navy2); padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(217,184,143,.12); position: sticky; top: 0; z-index: 10; }
+.drawer-title { color: #F2EADF; font-size: 15px; font-weight: 700; font-family: 'Noto Serif JP', serif; }
+.drawer-close { background: none; border: none; color: var(--accent); font-size: 22px; cursor: pointer; padding: 2px 6px; line-height: 1; }
+.drawer-body { padding: 20px 18px; }
+.drawer-section { margin-bottom: 24px; }
+.drawer-section-title { font-size: 10px; font-weight: 700; color: var(--accent2); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+.toggle { position: relative; width: 42px; height: 24px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 24px; cursor: pointer; transition: background .25s; }
+.toggle-slider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s; }
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+.setting-btn { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; text-align: left; margin-bottom: 8px; transition: background .2s, border-color .2s; display: flex; align-items: center; gap: 8px; }
+.setting-btn:hover { background: var(--card); border-color: var(--accent2); }
+.setting-btn.danger-btn { color: var(--red); border-color: rgba(185,64,64,.3); }
+.setting-btn.danger-btn:hover { background: rgba(185,64,64,.06); }
+.setting-note { font-size: 10px; color: var(--muted); margin-top: -4px; margin-bottom: 10px; padding-left: 4px; line-height: 1.6; }
+
+/* 使い方 */
+.how-step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.how-num { width: 26px; height: 26px; border-radius: 50%; background: var(--navy2); color: var(--accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.how-body { flex: 1; }
+.how-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+body.dark .how-title { color: var(--accent); }
+.how-desc { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.how-divider { height: 1px; background: var(--border); margin: 14px 0; }
+.how-tip { background: rgba(37,55,89,.06); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--text); line-height: 1.7; border-left: 3px solid var(--accent); margin-bottom: 10px; }
+body.dark .how-tip { background: rgba(217,184,143,.06); }
+
+/* TOAST */
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--navy2); color: #F2EADF; padding: 10px 20px; border-radius: 100px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 999; white-space: nowrap; box-shadow: 0 4px 16px rgba(37,55,89,.35); border: 1px solid rgba(217,184,143,.18); }
+#toast.show { opacity: 1; }
+
+/* FOOTER */
+footer { background: var(--navy2); border-top: 1px solid rgba(217,184,143,.1); padding: 14px 16px; text-align: center; }
+.footer-text { font-size: 10px; color: rgba(217,184,143,.4); letter-spacing: .1em; }
+.footer-text span { color: rgba(217,184,143,.7); font-weight: 700; }
+
+/* LOADER */
+.loader { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(13,13,13,.1); border-top-color: var(--accent); animation: spin .7s linear infinite; vertical-align: middle; margin-right: 5px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media print {
+  header, .tab-nav, .act-bar, .hd-save, #toast, footer, .drawer, .drawer-overlay { display: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <div class="hd-icon">参</div>
+    <div>
+      <div class="hd-title">社長の参謀室</div>
+      <div class="hd-sub">考えるを、ひとりにしない。</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <button class="hd-icon-btn" onclick="openDrawer('how')" title="使い方">❓</button>
+    <button class="hd-icon-btn" onclick="openDrawer('settings')" title="設定">⚙️</button>
+    <button class="hd-save" onclick="saveData()">💾 保存</button>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab(0,this)">📊 月次ダッシュボード</button>
+  <button class="tab-btn"        onclick="switchTab(1,this)">💰 資金繰りシミュレーター</button>
+  <button class="tab-btn"        onclick="switchTab(2,this)">🤝 AIレポート＆相談</button>
+</nav>
+
+<!-- TAB 1 -->
+<div class="tab-panel active" id="panel-0">
+<div class="panel-wrap">
+  <div class="month-bar">
+    <select id="monthSelect" onchange="onMonthChange()"></select>
+    <span class="ml">の数字を入力</span>
+  </div>
+  <div class="sec-title">数字の入力</div>
+  <div class="card">
+    <div class="inp-grid">
+      <div class="field">
+        <label>売上高<span class="req">*</span></label>
+        <div class="inp-wrap"><span class="yen">¥</span>
+          <input class="money-input" id="inp_sales" type="text" inputmode="numeric" placeholder="1,000,000" oninput="fmtMoney(this);recalc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>経費合計<span class="req">*</span></label>
+        <div class="inp-wrap"><span class="yen">¥</span>
+          <input class="money-input" id="inp_cost" type="text" inputmode="numeric" placeholder="800,000" oninput="fmtMoney(this);recalc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>現金・預金残高<span class="req">*</span></label>
+        <div class="inp-wrap"><span class="yen">¥</span>
+          <input class="money-input" id="inp_cash" type="text" inputmode="numeric" placeholder="2,000,000" oninput="fmtMoney(this);recalc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>売掛金残高</label>
+        <div class="inp-wrap"><span class="yen">¥</span>
+          <input class="money-input" id="inp_receivable" type="text" inputmode="numeric" placeholder="500,000" oninput="fmtMoney(this);recalc()">
+        </div>
+      </div>
+      <div class="field field-full">
+        <label>今月のメモ（気づき・課題）</label>
+        <textarea id="inp_memo" placeholder="例：新規案件が増えたが仕入コストも上昇。来月の資金繰りを確認したい。"></textarea>
+      </div>
+    </div>
+    <div class="auto-calc">
+      <div class="ci"><span class="ci-label">粗利（売上－経費）</span><span class="ci-value" id="calc_profit">－</span></div>
+      <div class="ci"><span class="ci-label">利益率</span><span class="ci-value" id="calc_margin">－</span></div>
+      <div class="ci"><span class="ci-label">月次収支</span><span class="ci-value" id="calc_balance">－</span></div>
+    </div>
+  </div>
+
+  <div class="sec-title">経営シグナル</div>
+  <div class="signal-panel">
+    <div class="signal-lights">
+      <div class="light" id="light-red"></div>
+      <div class="light" id="light-amber"></div>
+      <div class="light" id="light-green"></div>
+    </div>
+    <div class="sig-msg">
+      <div class="sig-title">今月の状態</div>
+      <div class="sig-body" id="sig-body">数字を入力するとシグナルが表示されます</div>
+      <div class="sig-sub"  id="sig-sub"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">比較（前月・前年同月）</div>
+  <div class="cmp-grid">
+    <div class="cmp-card"><div class="cc-lbl">売上 前月比</div><div class="cc-val" id="cmp_sales_m">－</div><div class="cc-diff" id="cmp_sales_m_d"></div></div>
+    <div class="cmp-card"><div class="cc-lbl">売上 前年比</div><div class="cc-val" id="cmp_sales_y">－</div><div class="cc-diff" id="cmp_sales_y_d"></div></div>
+    <div class="cmp-card"><div class="cc-lbl">現金残高 前月比</div><div class="cc-val" id="cmp_cash_m">－</div><div class="cc-diff" id="cmp_cash_m_d"></div></div>
+    <div class="cmp-card"><div class="cc-lbl">粗利率 前月比</div><div class="cc-val" id="cmp_mgn_m">－</div><div class="cc-diff" id="cmp_mgn_m_d"></div></div>
+    <div class="cmp-card"><div class="cc-lbl">経費 前月比</div><div class="cc-val" id="cmp_cost_m">－</div><div class="cc-diff" id="cmp_cost_m_d"></div></div>
+    <div class="cmp-card"><div class="cc-lbl">経費 前年比</div><div class="cc-val" id="cmp_cost_y">－</div><div class="cc-diff" id="cmp_cost_y_d"></div></div>
+  </div>
+
+  <div class="sec-title">売上推移（12ヶ月）</div>
+  <div class="card">
+    <div class="chart-wrap"><div class="bar-chart" id="barChart"></div></div>
+  </div>
+
+  <div class="sec-title">記録一覧</div>
+  <div class="card">
+    <div class="hist-wrap">
+      <table>
+        <thead><tr><th>月</th><th>売上</th><th>経費</th><th>粗利率</th><th>現金</th><th>判定</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="act-bar">
+    <button class="btn btn-primary" onclick="saveData()">💾 この月を保存</button>
+    <button class="btn btn-outline" onclick="window.print()">🖨 印刷</button>
+    <button class="btn btn-danger"  onclick="clearCurrentMonth()">🗑 この月をリセット</button>
+  </div>
+</div>
+</div>
+
+<!-- TAB 2 -->
+<div class="tab-panel" id="panel-1">
+<div class="panel-wrap">
+  <div class="sec-title">対象月の選択（3ヶ月分を入力）</div>
+  <div class="cf-month-nav" id="cfMonthNav"></div>
+  <div class="sec-title">入出金の予定入力</div>
+  <div class="card">
+    <div class="cf-inp-group">
+      <div class="cf-group-title"><span class="dot-in"></span>入金予定</div>
+      <div class="cf-row"><label>売上入金（予定）</label><div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_in_sales"     type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+      <div class="cf-row"><label>その他入金</label>      <div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_in_other"     type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+    </div>
+    <div class="cf-inp-group">
+      <div class="cf-group-title"><span class="dot-out"></span>出金予定</div>
+      <div class="cf-row"><label>仕入・外注費</label>   <div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_out_purchase" type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+      <div class="cf-row"><label>人件費・給与</label>   <div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_out_salary"   type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+      <div class="cf-row"><label>その他固定費</label>   <div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_out_fixed"    type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+      <div class="cf-row"><label>借入返済</label>       <div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_out_loan"     type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+    </div>
+    <div class="cf-inp-group">
+      <div class="cf-group-title">月初残高</div>
+      <div class="cf-row"><label>月初現金・預金残高</label><div class="cf-inp-wrap"><span class="yen2">¥</span><input class="money-input" id="cf_opening" type="text" inputmode="numeric" placeholder="0" oninput="fmtMoney(this);cfCalc()"></div></div>
+    </div>
+  </div>
+  <div class="sec-title">3ヶ月シミュレーション結果</div>
+  <div id="cfResult" class="cf-result"></div>
+  <div id="cfAlert" class="cf-alert ok" style="display:none"></div>
+  <div class="act-bar">
+    <button class="btn btn-primary" onclick="saveCfData()">💾 この月の資金繰りを保存</button>
+    <button class="btn btn-outline" onclick="cfCalc()">🔄 再計算</button>
+  </div>
+  <div class="sec-title">資金繰りのポイント</div>
+  <div class="card" style="font-size:12px;line-height:1.85">
+    ✅ 月末残高が月商の1ヶ月分以上あると安定圏です。<br>
+    🔶 月末残高が月商の0.5ヶ月分を下回ると要注意です。<br>
+    ⚠️ 月末残高がマイナスになる月は、事前に金融機関や顧問先生に相談しましょう。<br><br>
+    売掛金の回収サイクルと買掛金の支払サイクルのズレが、資金繰り悪化の最大の原因です。
+  </div>
+</div>
+</div>
+
+<!-- TAB 3 -->
+<div class="tab-panel" id="panel-2">
+<div class="panel-wrap">
+  <div class="ai-notice">
+    <div class="ai-notice-title">🤖 AIが月次データを分析します</div>
+    タブ1で入力・保存した今月のデータをもとに、<strong>改善ポイントと来月への注意点</strong>をAIが分析します。また、経営に関する質問をチャットで気軽に相談できます。
+  </div>
+  <div class="sec-title">AIによる月次分析レポート</div>
+  <div class="report-box" id="reportBox">「レポートを生成する」ボタンを押してください。</div>
+  <div class="act-bar">
+    <button class="btn btn-accent" id="btnReport" onclick="generateReport()">🧠 レポートを生成する</button>
+    <button class="btn btn-outline" onclick="copyReport()">📋 コピー</button>
+  </div>
+  <div class="sec-title">AIに相談する（簡易チャット）</div>
+  <div class="card" style="padding:14px">
+    <div class="chat-area" id="chatArea"></div>
+    <div class="chat-input-row">
+      <textarea id="chatInput" placeholder="例：経費を減らすにはどうすればいいですか？" onkeydown="chatKeydown(event)"></textarea>
+      <button class="chat-send" id="chatSend" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <div class="sec-title">優先相談はLINEへ</div>
+  <div class="line-cta">
+    <div class="line-icon">💬</div>
+    <div class="line-body">
+      <div class="line-title">顧問先生への優先相談窓口</div>
+      <div class="line-desc">資金繰り・意思決定など重要な相談はLINEで優先対応します。お気軽にメッセージをお送りください。</div>
+    </div>
+    <button class="line-btn" onclick="alert('LINEのURLをここに設定してください')">LINEで相談する</button>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-text">Developed by <span>SPC</span> — Smile Plus Consulting</div>
+</footer>
+
+<div id="toast"></div>
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- 設定ドロワー -->
+<div class="drawer" id="drawerSettings">
+  <div class="drawer-header">
+    <span class="drawer-title">⚙️ 設定</span>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-section-title">表示モード</div>
+      <div class="toggle-row">
+        <span>ダークモード</span>
+        <label class="toggle">
+          <input type="checkbox" id="darkToggle" onchange="toggleDark()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">デモデータ</div>
+      <button class="setting-btn" onclick="loadDemoData()">📋 デモデータを読み込む</button>
+      <div class="setting-note">実際の数字を入力する前に、アプリの動きを確認できるサンプルデータです。</div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">データのクリア</div>
+      <button class="setting-btn danger-btn" onclick="clearCurrentMonthFromSettings()">🗑 この月のデータをクリア</button>
+      <div class="setting-note">現在選択中の月のデータを削除します。</div>
+      <button class="setting-btn danger-btn" onclick="clearAllDataFull()">⚠️ すべてのデータを削除</button>
+      <div class="setting-note">保存された全月分のデータを完全に削除します。この操作は元に戻せません。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 使い方ドロワー -->
+<div class="drawer" id="drawerHow">
+  <div class="drawer-header">
+    <span class="drawer-title">❓ 使い方・目的</span>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-section-title">このアプリの目的</div>
+      <div class="how-tip">「社長の参謀室」は、毎月の経営数字をシンプルに記録・分析し、税理士の先生との面談をより深くするためのツールです。数字を見える化することで、経営の判断を早くします。</div>
+    </div>
+    <div class="how-divider"></div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">使い方（4ステップ）</div>
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-body">
+          <div class="how-title">📊 月次ダッシュボードで数字を入力する</div>
+          <div class="how-desc">
+            ・画面上部で対象の月を選択してください<br>
+            ・売上高・経費合計・現金残高の3つが基本です<br>
+            ・金額はカンマ付きで自動整形されます（例：1,000,000）<br>
+            ・粗利・利益率・月次収支はリアルタイムで自動計算されます<br>
+            ・入力が終わったら「💾 保存する」を押してください
+          </div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-body">
+          <div class="how-title">🚦 経営シグナルを確認する</div>
+          <div class="how-desc">
+            ・緑ランプ：今月は良好。利益も現金も安定しています<br>
+            ・黄ランプ：注意が必要。現金が減少傾向または利益率が低めです<br>
+            ・赤ランプ：要対応。赤字または現金残高が急減しています<br>
+            ・前月比・前年比の比較パネルも必ず確認しましょう
+          </div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-body">
+          <div class="how-title">💰 資金繰りシミュレーターで先を読む</div>
+          <div class="how-desc">
+            ・タブ2で今後3ヶ月の入出金予定を入力します<br>
+            ・月末残高が自動で計算され、資金不足リスクを事前に確認できます<br>
+            ・赤いカードが表示されたら早めに顧問先生に相談しましょう
+          </div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-body">
+          <div class="how-title">🤖 AIレポートで改善ヒントをもらう</div>
+          <div class="how-desc">
+            ・タブ3で「レポートを生成する」を押すと、今月のデータをAIが分析します<br>
+            ・良い点・注意点・来月へのアドバイスが自動で生成されます<br>
+            ・チャット機能で経営の疑問をいつでも相談できます<br>
+            ・重要な判断はLINEで顧問先生に直接ご相談ください
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-divider"></div>
+    <div class="drawer-section">
+      <div class="drawer-section-title">よくある質問</div>
+      <div class="how-tip">Q. データはどこに保存されますか？<br>A. このブラウザ（端末）の中にのみ保存されます。外部サーバーには送信されません。</div>
+      <div class="how-tip">Q. スマートフォンでも使えますか？<br>A. はい。スマートフォン・タブレット・PCすべてで動作します。</div>
+      <div class="how-tip">Q. デモデータは削除できますか？<br>A. 設定の「すべてのデータを削除」から削除できます。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ カンマ入力 ══ */
+function fmtMoney(el) {
+  const raw = el.value.replace(/[^\d]/g, '');
+  if (!raw) { el.value = ''; return; }
+  el.value = Number(raw).toLocaleString('ja-JP');
+}
+function getMoney(id) {
+  const v = document.getElementById(id).value.replace(/[^\d]/g, '');
+  const n = parseInt(v, 10);
+  return isNaN(n) ? null : n;
+}
+function setMoney(id, val) {
+  const el = document.getElementById(id);
+  if (val === null || val === undefined || val === '') { el.value = ''; return; }
+  el.value = Number(val).toLocaleString('ja-JP');
+}
+
+/* ══ ストレージ ══ */
+const STORE_KEY = 'sanboushitsu_v2';
+const CF_KEY    = 'sanboushitsu_cf_v2';
+function loadAll()    { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function saveAll(d)   { localStorage.setItem(STORE_KEY, JSON.stringify(d)); }
+function loadAllCf()  { try { return JSON.parse(localStorage.getItem(CF_KEY))    || {}; } catch { return {}; } }
+function saveAllCf(d) { localStorage.setItem(CF_KEY,    JSON.stringify(d)); }
+
+/* ══ タブ ══ */
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (idx===1) initCfMonthNav();
+}
+
+/* ══ 月セレクト ══ */
+function initMonthSelect() {
+  const sel = document.getElementById('monthSelect');
+  const now = new Date();
+  for (let i=0; i<24; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = `${d.getFullYear()}年${d.getMonth()+1}月`;
+    sel.appendChild(opt);
+  }
+}
+function currentMonth() { return document.getElementById('monthSelect').value; }
+function monthKey(offset, base) {
+  const mk = base || currentMonth();
+  const [y,m] = mk.split('-').map(Number);
+  const d = new Date(y, m-1+offset, 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function monthLabel(key) {
+  const [y,m] = key.split('-').map(Number);
+  return `${y}年${m}月`;
+}
+
+/* ══ TAB1 ══ */
+function onMonthChange() {
+  const rec = loadAll()[currentMonth()] || {};
+  setMoney('inp_sales',      rec.sales);
+  setMoney('inp_cost',       rec.cost);
+  setMoney('inp_cash',       rec.cash);
+  setMoney('inp_receivable', rec.receivable);
+  document.getElementById('inp_memo').value = rec.memo || '';
+  recalc();
+}
+function saveData() {
+  const all = loadAll();
+  all[currentMonth()] = {
+    sales:      getMoney('inp_sales'),
+    cost:       getMoney('inp_cost'),
+    cash:       getMoney('inp_cash'),
+    receivable: getMoney('inp_receivable'),
+    memo:       document.getElementById('inp_memo').value,
+  };
+  saveAll(all); recalc(); showToast('✅ 保存しました');
+}
+function clearCurrentMonth() {
+  if (!confirm('この月のデータを削除しますか？')) return;
+  const all = loadAll(); delete all[currentMonth()]; saveAll(all);
+  onMonthChange(); showToast('🗑 削除しました');
+}
+
+/* ══ 計算 ══ */
+function yen(v) { return (v===null||v===undefined) ? '－' : '¥'+Math.round(v).toLocaleString(); }
+function pct(v) { return (v===null||v===undefined) ? '－' : v.toFixed(1)+'%'; }
+
+function recalc() {
+  const sales = getMoney('inp_sales');
+  const cost  = getMoney('inp_cost');
+  const cash  = getMoney('inp_cash');
+  const profit = (sales!==null && cost!==null) ? sales-cost : null;
+  const margin = (profit!==null && sales>0) ? profit/sales*100 : null;
+  document.getElementById('calc_profit').textContent  = yen(profit);
+  document.getElementById('calc_margin').textContent  = pct(margin);
+  document.getElementById('calc_balance').textContent = profit!==null ? (profit>=0?'+':'')+profit.toLocaleString()+'円' : '－';
+  updateSignal(sales, cost, cash, profit, margin);
+  updateCompare(sales, cost, cash, margin);
+  updateChart();
+  updateHistory();
+}
+
+function updateSignal(sales, cost, cash, profit, margin) {
+  const prev = loadAll()[monthKey(-1)] || null;
+  let level='none', body='数字を入力するとシグナルが表示されます', sub='';
+  if (sales!==null && cost!==null && cash!==null) {
+    const pc = prev ? prev.cash : null;
+    if (profit < 0) {
+      level='red'; body='⚠️ 今月は赤字です。経費の見直しを優先しましょう。';
+      sub = pc!==null ? `現金残高は先月比 ${diffStr(cash,pc)}` : '';
+    } else if (pc!==null && cash < pc*0.8) {
+      level='red'; body='⚠️ 現金残高が大きく減少しています。資金繰りを要確認。'; sub=`先月比 ${diffStr(cash,pc)}`;
+    } else if (pc!==null && cash < pc) {
+      level='amber'; body='🔶 利益は出ていますが、現金が減少しています。売掛の回収を確認しましょう。'; sub=`先月比 ${diffStr(cash,pc)}`;
+    } else if (margin!==null && margin<15) {
+      level='amber'; body='🔶 利益率がやや低めです。原価・固定費を確認しましょう。'; sub=`粗利率: ${pct(margin)}`;
+    } else {
+      level='green'; body='✅ 今月は良好です！この調子を維持しましょう。'; sub=`粗利率 ${pct(margin)}  現金残高 ${yen(cash)}`;
+    }
+  }
+  ['red','amber','green'].forEach(l => {
+    document.getElementById('light-'+l).className = 'light'+(l===level?' on-'+l:'');
+  });
+  document.getElementById('sig-body').textContent = body;
+  document.getElementById('sig-sub').textContent  = sub;
+}
+function diffStr(cur, prev) { const d=cur-prev; return (d>=0?'+':'')+Math.round(d).toLocaleString()+'円'; }
+
+function setCmp(valId, diffId, cur, prev, costMode) {
+  if (!cur || !prev || prev===0) {
+    document.getElementById(valId).textContent='－';
+    document.getElementById(diffId).textContent=''; document.getElementById(diffId).className='cc-diff flat'; return;
+  }
+  const ratio=cur/prev*100, diff=ratio-100, sign=diff>=0?'+':'';
+  document.getElementById(valId).textContent = ratio.toFixed(1)+'%';
+  const isGood = costMode ? diff<=0 : diff>=0;
+  document.getElementById(diffId).textContent = sign+diff.toFixed(1)+'%';
+  document.getElementById(diffId).className = 'cc-diff '+(Math.abs(diff)<0.05?'flat':isGood?'up':'down');
+}
+function updateCompare(sales, cost, cash, margin) {
+  const all=loadAll(), p1=all[monthKey(-1)]||{}, p12=all[monthKey(-12)]||{};
+  setCmp('cmp_sales_m','cmp_sales_m_d', sales, p1.sales  ??null, false);
+  setCmp('cmp_sales_y','cmp_sales_y_d', sales, p12.sales ??null, false);
+  setCmp('cmp_cash_m', 'cmp_cash_m_d',  cash,  p1.cash   ??null, false);
+  setCmp('cmp_cost_m', 'cmp_cost_m_d',  cost,  p1.cost   ??null, true);
+  setCmp('cmp_cost_y', 'cmp_cost_y_d',  cost,  p12.cost  ??null, true);
+  const pm = (p1.sales&&p1.cost) ? (p1.sales-p1.cost)/p1.sales*100 : null;
+  if (margin!==null && pm!==null) {
+    const diff=margin-pm;
+    document.getElementById('cmp_mgn_m').textContent   = pct(margin);
+    document.getElementById('cmp_mgn_m_d').textContent = (diff>=0?'+':'')+diff.toFixed(1)+'pt';
+    document.getElementById('cmp_mgn_m_d').className   = 'cc-diff '+(diff>=0?'up':'down');
+  } else {
+    document.getElementById('cmp_mgn_m').textContent   = margin!==null?pct(margin):'－';
+    document.getElementById('cmp_mgn_m_d').textContent = '';
+  }
+}
+function updateChart() {
+  const all=loadAll(), vals=[], labels=[];
+  for (let i=11;i>=0;i--) { const k=monthKey(-i), [,m]=k.split('-').map(Number); labels.push(m+'月'); vals.push(all[k]?(all[k].sales||0):0); }
+  const max=Math.max(...vals,1);
+  const chart=document.getElementById('barChart'); chart.innerHTML='';
+  vals.forEach((v,i) => {
+    const isCur=monthKey(-(11-i))===currentMonth();
+    const col=document.createElement('div'); col.className='bar-col';
+    col.innerHTML=`<div class="bar-inner${isCur?' cur':''}" style="height:${v/max*100}%"></div><span class="bar-month">${labels[i]}</span>`;
+    chart.appendChild(col);
+  });
+}
+function updateHistory() {
+  const all=loadAll(), cur=currentMonth();
+  const tbody=document.getElementById('historyBody'); tbody.innerHTML='';
+  const keys=Object.keys(all).sort().reverse().slice(0,12);
+  if (!keys.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">まだ記録がありません</td></tr>'; return; }
+  keys.forEach((k,idx) => {
+    const r=all[k], [y,m]=k.split('-').map(Number);
+    const profit=(r.sales&&r.cost)?r.sales-r.cost:null;
+    const mg=(profit!==null&&r.sales>0)?profit/r.sales*100:null;
+    const prev=all[keys[idx+1]]||null, pc=prev?prev.cash:null;
+    let color='#999',label='入力なし';
+    if (r.sales&&r.cost&&r.cash) {
+      if (profit<0||(pc&&r.cash<pc*0.8)) { color='#b94040';label='要注意'; }
+      else if (pc&&r.cash<pc) { color='#c8913a';label='注意'; }
+      else { color='#3a7d55';label='良好'; }
+    }
+    const tr=document.createElement('tr');
+    if (k===cur) tr.className='cur-row';
+    tr.innerHTML=`<td>${y}年${m}月</td><td>${r.sales?r.sales.toLocaleString():'－'}</td><td>${r.cost?r.cost.toLocaleString():'－'}</td><td>${mg!==null?pct(mg):'－'}</td><td>${r.cash?r.cash.toLocaleString():'－'}</td><td><span class="sig-dot" style="background:${color}"></span>${label}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ══ TAB2 ══ */
+let cfBaseMonth='';
+function initCfMonthNav() {
+  const now=new Date();
+  cfBaseMonth = cfBaseMonth || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const nav=document.getElementById('cfMonthNav'); nav.innerHTML='';
+  for (let i=0;i<3;i++) {
+    const key=monthKey(i,cfBaseMonth);
+    const btn=document.createElement('button'); btn.className='cf-tab-btn'+(i===0?' active':'');
+    btn.textContent=monthLabel(key); btn.onclick=()=>selectCfMonth(key,btn); nav.appendChild(btn);
+  }
+  loadCfData(cfBaseMonth); cfCalc();
+}
+function selectCfMonth(key,btn) {
+  document.querySelectorAll('.cf-tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); saveCfDataSilent(); cfBaseMonth=key; loadCfData(key); cfCalc();
+}
+function loadCfData(key) {
+  const r=loadAllCf()[key]||{};
+  setMoney('cf_in_sales',    r.in_sales);
+  setMoney('cf_in_other',    r.in_other);
+  setMoney('cf_out_purchase',r.out_purchase);
+  setMoney('cf_out_salary',  r.out_salary);
+  setMoney('cf_out_fixed',   r.out_fixed);
+  setMoney('cf_out_loan',    r.out_loan);
+  setMoney('cf_opening',     r.opening);
+}
+function saveCfDataSilent() {
+  const all=loadAllCf();
+  all[cfBaseMonth]={in_sales:getMoney('cf_in_sales'),in_other:getMoney('cf_in_other'),out_purchase:getMoney('cf_out_purchase'),out_salary:getMoney('cf_out_salary'),out_fixed:getMoney('cf_out_fixed'),out_loan:getMoney('cf_out_loan'),opening:getMoney('cf_opening')};
+  saveAllCf(all);
+}
+function saveCfData() { saveCfDataSilent(); showToast('✅ 資金繰りを保存しました'); }
+function cfNum(id) { const v=getMoney(id); return v===null?0:v; }
+function cfCalc() {
+  const all=loadAllCf();
+  all[cfBaseMonth]={in_sales:cfNum('cf_in_sales'),in_other:cfNum('cf_in_other'),out_purchase:cfNum('cf_out_purchase'),out_salary:cfNum('cf_out_salary'),out_fixed:cfNum('cf_out_fixed'),out_loan:cfNum('cf_out_loan'),opening:cfNum('cf_opening')};
+  const result=document.getElementById('cfResult'); result.innerHTML='';
+  let prevEnd=null, minEnd=Infinity;
+  for (let i=0;i<3;i++) {
+    const key=monthKey(i,cfBaseMonth), r=all[key]||{};
+    const opening=i===0?(r.opening||0):(prevEnd!==null?prevEnd:(r.opening||0));
+    const inflow=(r.in_sales||0)+(r.in_other||0);
+    const outflow=(r.out_purchase||0)+(r.out_salary||0)+(r.out_fixed||0)+(r.out_loan||0);
+    const closing=opening+inflow-outflow;
+    if (closing<minEnd) minEnd=closing;
+    const cls=closing<0?'danger':closing<inflow*0.3?'warning':'positive';
+    const card=document.createElement('div'); card.className='cf-res-card '+cls;
+    card.innerHTML=`<div class="cf-res-month">${monthLabel(key)}</div><div class="cf-res-val" style="color:${closing<0?'var(--red)':closing<inflow*0.3?'var(--amber)':'var(--green)'}">¥${Math.round(closing).toLocaleString()}</div><div class="cf-res-label">月末残高<br>入金: ¥${inflow.toLocaleString()} / 出金: ¥${outflow.toLocaleString()}</div>`;
+    result.appendChild(card); prevEnd=closing;
+  }
+  const al=document.getElementById('cfAlert'); al.style.display='block';
+  if (minEnd<0) { al.className='cf-alert danger'; al.textContent='⚠️ シミュレーション期間内に資金がマイナスになる月があります。早急に金融機関や顧問先生にご相談ください。'; }
+  else if (minEnd<500000) { al.className='cf-alert warn'; al.textContent='🔶 資金残高が50万円を下回る月があります。入金サイクルの前倒しや経費調整を検討してください。'; }
+  else { al.className='cf-alert ok'; al.textContent='✅ 3ヶ月の資金繰りは安定圏です。現状の計画を維持しましょう。'; }
+}
+
+/* ══ TAB3 ══ */
+async function generateReport() {
+  const btn=document.getElementById('btnReport'), box=document.getElementById('reportBox');
+  const all=loadAll(), mk=currentMonth(), rec=all[mk];
+  if (!rec||!rec.sales) { box.textContent='⚠️ 先にタブ1で今月のデータを入力・保存してください。'; return; }
+  btn.disabled=true; btn.innerHTML='<span class="loader"></span>分析中...';
+  box.className='report-box loading'; box.textContent='分析しています...';
+  const prev=all[monthKey(-1)]||null, profit=rec.sales-(rec.cost||0);
+  const margin=rec.sales>0?(profit/rec.sales*100).toFixed(1):'不明';
+  const prompt=`あなたは中小企業の経営コンサルタントです。以下の月次データをもとに、経営者向けの分析レポートを日本語で作成してください。\n\n【今月（${monthLabel(mk)}）のデータ】\n- 売上高: ${rec.sales.toLocaleString()}円\n- 経費合計: ${(rec.cost||0).toLocaleString()}円\n- 粗利: ${profit.toLocaleString()}円（粗利率 ${margin}%）\n- 現金・預金残高: ${rec.cash?rec.cash.toLocaleString()+'円':'未入力'}\n- 売掛金残高: ${rec.receivable?rec.receivable.toLocaleString()+'円':'未入力'}\n- メモ: ${rec.memo||'なし'}\n- 前月売上: ${prev&&prev.sales?prev.sales.toLocaleString()+'円':'前月データなし'}\n- 前月現金残高: ${prev&&prev.cash?prev.cash.toLocaleString()+'円':'前月データなし'}\n\n以下の構成でレポートを作成してください：\n1. 今月の総評（3行以内）\n2. 良い点（2〜3つ）\n3. 注意すべき点（2〜3つ）\n4. 来月に向けたアドバイス（2〜3つ）\n\n経営者が読みやすい、わかりやすい言葉で書いてください。`;
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await resp.json();
+    box.textContent=data.content?.map(c=>c.text||'').join('')||'分析結果を取得できませんでした。';
+    box.className='report-box';
+  } catch(e) { box.textContent='⚠️ 接続エラー: '+e.message; box.className='report-box'; }
+  btn.disabled=false; btn.innerHTML='🧠 レポートを生成する';
+}
+function copyReport() { navigator.clipboard.writeText(document.getElementById('reportBox').textContent).then(()=>showToast('📋 コピーしました')); }
+
+const chatHistory=[];
+async function sendChat() {
+  const input=document.getElementById('chatInput'), msg=input.value.trim();
+  if (!msg) return;
+  addChatMsg(msg,'user'); input.value=''; chatHistory.push({role:'user',content:msg});
+  const send=document.getElementById('chatSend'); send.disabled=true;
+  const rec=loadAll()[currentMonth()]||{};
+  const ctx=rec.sales?`【現在の月次データ（${monthLabel(currentMonth())}）】売上: ${rec.sales?.toLocaleString()}円 / 経費: ${rec.cost?.toLocaleString()}円 / 現金: ${rec.cash?.toLocaleString()}円\n\n`:'';
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:`あなたは中小企業の経営コンサルタントです。${ctx}経営者からの相談に対して、わかりやすく実践的なアドバイスを日本語で200文字以内で答えてください。`,messages:chatHistory})});
+    const data=await resp.json();
+    const reply=data.content?.map(c=>c.text||'').join('')||'応答を取得できませんでした。';
+    addChatMsg(reply,'ai'); chatHistory.push({role:'assistant',content:reply});
+  } catch(e) { addChatMsg('⚠️ 接続エラーが発生しました。','ai'); }
+  send.disabled=false;
+}
+function addChatMsg(text,role) {
+  const area=document.getElementById('chatArea'), div=document.createElement('div');
+  div.className='msg '+role; div.textContent=text; area.appendChild(div); area.scrollTop=area.scrollHeight;
+}
+function chatKeydown(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+
+/* ══ ドロワー ══ */
+function openDrawer(type) {
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawerSettings').classList.toggle('open', type==='settings');
+  document.getElementById('drawerHow').classList.toggle('open', type==='how');
+}
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawerSettings').classList.remove('open');
+  document.getElementById('drawerHow').classList.remove('open');
+}
+
+/* ══ ダークモード ══ */
+function toggleDark() {
+  const isDark=document.getElementById('darkToggle').checked;
+  document.body.classList.toggle('dark', isDark);
+  localStorage.setItem('sanbo_dark', isDark?'1':'0');
+}
+
+/* ══ デモデータ ══ */
+function loadDemoData() {
+  if (!confirm('デモデータを読み込みます。既存のデータは上書きされます。よろしいですか？')) return;
+  const all=loadAll();
+  const demos=[
+    {o:0,  s:4800000,c:3600000,k:2200000,r:800000, m:'新規案件2件が確定。来月の売上が増加見込み。'},
+    {o:-1, s:4200000,c:3450000,k:2050000,r:650000, m:'仕入コストが上昇。原価率を要確認。'},
+    {o:-2, s:5100000,c:3700000,k:2400000,r:900000, m:'前年比+12%。広告効果が出てきた。'},
+    {o:-3, s:3900000,c:3300000,k:1900000,r:600000, m:'繁忙期明けで売上やや低調。'},
+    {o:-4, s:5500000,c:3800000,k:2600000,r:1100000,m:'大型案件の入金あり。'},
+    {o:-5, s:4600000,c:3550000,k:2100000,r:750000, m:''},
+  ];
+  demos.forEach(d => { all[monthKey(d.o)]={sales:d.s,cost:d.c,cash:d.k,receivable:d.r,memo:d.m}; });
+  saveAll(all); onMonthChange(); closeDrawer(); showToast('📋 デモデータを読み込みました');
+}
+
+/* ══ クリア ══ */
+function clearCurrentMonthFromSettings() {
+  if (!confirm('この月のデータを削除しますか？')) return;
+  const all=loadAll(); delete all[currentMonth()]; saveAll(all);
+  onMonthChange(); closeDrawer(); showToast('🗑 この月を削除しました');
+}
+function clearAllDataFull() {
+  if (!confirm('⚠️ すべてのデータを削除します。元に戻せません。よろしいですか？')) return;
+  localStorage.removeItem(STORE_KEY); localStorage.removeItem(CF_KEY);
+  onMonthChange(); closeDrawer(); showToast('⚠️ 全データを削除しました');
+}
+
+/* ══ トースト ══ */
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ══ 起動 ══ */
+initMonthSelect();
+onMonthChange();
+if (localStorage.getItem('sanbo_dark')==='1') {
+  document.body.classList.add('dark');
+  document.getElementById('darkToggle').checked=true;
+}
+</script>
+</body>
+</html>
